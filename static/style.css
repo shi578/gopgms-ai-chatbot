@@ -1,0 +1,139 @@
+body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+    }
+
+    .chat-container {
+      width: 900px;
+      height: 100vh;
+      background: #fff;
+      border: 1px solid #ccc;
+      display: flex;
+      flex-direction: column;
+      margin: 20px auto;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .chat-history {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+     /* <- anchor messages to bottom */
+    gap: 10px;
+    background: #f9f9f9;
+    scroll-behavior: smooth; 
+    }
+
+    .initial-message {
+      position: absolute;
+      bottom: 10px;
+      width: calc(100% - 20px); /* match padding */
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 8px 12px;
+      border-radius: 15px;
+      font-size: 14px;
+      line-height: 1.4;
+      position: relative;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      background: #90bae7;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 0;
+    }
+
+    .message.ai {
+      background: #e5e5ea;
+      color: black;
+      align-self: flex-start;
+      border-bottom-left-radius: 0;
+    }
+
+    .timestamp {
+      font-size: 10px;
+      color: gray;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .chat-input-container {
+      display: flex;
+      gap: 8px;
+      padding: 10px;
+      border-top: 1px solid #ccc;
+      background: #fff;
+      align-items: flex-end; /* ensures button aligns with textarea */
+    }
+
+    .msg {
+        margin: 8px 0;
+        max-width: 80%;
+        overflow-y: scroll;
+    }
+
+    .ai-msg {
+        text-align: left;
+        margin-right: auto;
+    }
+
+    .user-msg {
+        text-align: right;
+        margin-left: auto;
+    }
+
+    .bubble {
+        display: inline-block;
+        padding: 9px 12px;
+        border-radius: 12px;
+        background: #e3ffe0; /* AI bubble */
+    }
+
+    .user-msg .bubble {
+        background: #cfe3ff; /* user bubble */
+    }
+
+    .history-spacer {
+        flex: 1 1 auto;
+        min-height: 0; 
+    }
+
+    textarea {
+      flex: 1;
+      min-height: 50px;
+      max-height: 200px; /* optional maximum height */
+      resize: none;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #007bff;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }

@@ -1,0 +1,141 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp-Style Chat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+<body>
+
+  <div class="chat-container">
+    <div class="chat-header">GoPGMS AI Assistant</div>
+
+    <div class="chat-history" id="chat-history">
+      <div id="history-spacer" class="history-spacer"></div>  <!-- spacer to push initial message to bottom  -->
+    </div>
+
+    <div class="chat-input-container">
+      <textarea id="chat-input" placeholder="Ask your question..."></textarea>
+      <button id="send-btn">Send</button>
+    </div>
+  </div>
+ 
+
+  <script>
+    const chatHistory = document.getElementById('chat-history');
+    const spacer = document.getElementById('history-spacer');
+    const chatInput = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function nowTimestamp() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addMessage(text, role = 'user') {
+  const msgDiv = document.createElement('div');
+  msgDiv.classList.add('message', role);
+
+  // Preserve line breaks for PDF bullets
+  msgDiv.innerHTML = `${text.replace(/\n/g, "<br>")}
+  <div class="timestamp">${nowTimestamp()}</div>`;
+
+    const isAtBottom = chatHistory.scrollHeight - chatHistory.scrollTop === chatHistory.clientHeight
+
+  chatHistory.appendChild(msgDiv);
+  if (isAtBottom) {
+  chatHistory.scrollTop = chatHistory.scrollHeight;
+   }
+}
+      
+
+
+    // Show greeting on left side when page loads
+
+    window.onload = () => {
+      addMessage("Hello! I am your GoPGMS AI Assistant.");
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+    };
+
+    // Casual response mapping
+    const casualResponses = {
+      hi: "Hello!",
+      hello: "Hi there!",
+      hey: "Hey! How can I help you?",
+      thanks: "Welcome!",
+      "thank you": "Welcome!",
+      bye: "Goodbye! Have a nice day!",
+      "good morning": "Good morning! How can I assist you today?",
+      "good afternoon": "Good afternoon! How can I assist you today?",
+      "good evening": "Good evening! How can I assist you today?"
+    };
+
+    // Function to check casual messages
+    function getCasualResponse(text) {
+      const lowerText = text.toLowerCase().trim(); // keep spaces
+      for (const key in casualResponses) {
+        if (lowerText.includes(key)) {
+          return casualResponses[key];
+        }
+      }
+      return null;
+    }
+
+    async function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      addMessage(text, 'user');
+      chatInput.value = '';
+      chatInput.style.height = 'auto';
+      chatInput.focus();
+
+      // Check for casual response first
+      const casualReply = getCasualResponse(text);
+      if (casualReply) {
+        addMessage(casualReply, 'ai');
+        return; // Do not send to backend
+      }
+
+      // Send to backend for PDF-based answer
+      try {
+        const response = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: text })
+        });
+
+        const data = await response.json();
+        addMessage(data.answer, 'ai'); // PDF-based answer
+      } catch (error) {
+        addMessage("Error connecting to server. Please try again later.", 'ai');
+        console.error(error);
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+
+    // Send message on Ctrl+Enter
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        sendMessage();
+      }
+    });
+
+    // Auto-expand textarea
+    chatInput.addEventListener('input', () => {
+      chatInput.style.height = 'auto';
+      chatInput.style.height = chatInput.scrollHeight + 'px';
+    });
+
+
+  </script>
+</body>
+</html>
+
+
